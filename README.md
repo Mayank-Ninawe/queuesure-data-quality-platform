@@ -80,3 +80,14 @@ Phase 5 - Dataset management backend implementation.
 - Protected reference-label storage
 - CSV import API
 - Dataset audit events
+
+## Project Status
+
+Phase 6 - Annotation management backend implemented.
+
+- Versioned annotation guidelines
+- Project membership
+- Independent reviewer assignments
+- Annotation task retrieval
+- Immutable annotation submissions
+- Blind annotation access controls

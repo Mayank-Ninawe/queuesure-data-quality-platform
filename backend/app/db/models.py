@@ -7,6 +7,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     JSON,
@@ -112,3 +113,134 @@ class AuditEvent(Base):
     entity_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
     details: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class GuidelineVersion(Base):
+    __tablename__ = "guideline_versions"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "version_tag", name="uq_guideline_versions_dataset_tag"),
+        CheckConstraint("status IN ('draft', 'published')", name="guideline_status_valid"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    dataset_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("datasets.id", ondelete="RESTRICT"), nullable=False)
+    version_tag: Mapped[str] = mapped_column(String(80), nullable=False)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    instructions: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft", server_default="draft")
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class GuidelineLabel(Base):
+    __tablename__ = "guideline_labels"
+    __table_args__ = (
+        UniqueConstraint("guideline_version_id", "label_key", name="uq_guideline_labels_version_key"),
+        UniqueConstraint("id", "guideline_version_id", name="uq_guideline_labels_id_version"),
+        CheckConstraint("length(label_key) > 0", name="label_key_not_empty"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    guideline_version_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("guideline_versions.id", ondelete="RESTRICT"), nullable=False)
+    label_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    display_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    definition: Mapped[str] = mapped_column(Text, nullable=False)
+    examples: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    exclusions: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    edge_cases: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class AnnotationProject(Base):
+    __tablename__ = "annotation_projects"
+    __table_args__ = (
+        CheckConstraint("status IN ('draft', 'active', 'locked', 'completed')", name="project_status_valid"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    dataset_version_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("dataset_versions.id", ondelete="RESTRICT"), nullable=False)
+    guideline_version_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("guideline_versions.id", ondelete="RESTRICT"), nullable=False)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft", server_default="draft")
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ProjectMember(Base):
+    __tablename__ = "project_members"
+    __table_args__ = (
+        CheckConstraint("role IN ('admin', 'annotator', 'adjudicator')", name="project_member_role_valid"),
+        Index("ix_project_members_user", "user_id"),
+    )
+
+    project_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("annotation_projects.id", ondelete="RESTRICT"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    role: Mapped[str] = mapped_column(String(20), nullable=False)
+    added_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class ProjectRecord(Base):
+    __tablename__ = "project_records"
+    __table_args__ = (
+        UniqueConstraint("project_id", "record_id", name="uq_project_records_project_record"),
+        Index("ix_project_records_project", "project_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    project_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("annotation_projects.id", ondelete="RESTRICT"), nullable=False)
+    record_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("records.id", ondelete="RESTRICT"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class AnnotationTask(Base):
+    __tablename__ = "annotation_tasks"
+    __table_args__ = (
+        UniqueConstraint("project_record_id", "annotator_id", name="uq_annotation_tasks_record_annotator"),
+        UniqueConstraint("id", "annotator_id", name="uq_annotation_tasks_id_annotator"),
+        CheckConstraint("status IN ('assigned', 'in_progress', 'submitted', 'cancelled')", name="annotation_task_status_valid"),
+        Index("ix_annotation_tasks_annotator_status", "annotator_id", "status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    project_record_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("project_records.id", ondelete="RESTRICT"), nullable=False)
+    annotator_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    assigned_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="assigned", server_default="assigned")
+    assigned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AnnotationSubmission(Base):
+    __tablename__ = "annotation_submissions"
+    __table_args__ = (
+        UniqueConstraint("task_id", "submission_number", name="uq_annotation_submissions_task_number"),
+        ForeignKeyConstraint(
+            ["task_id", "annotator_id"],
+            ["annotation_tasks.id", "annotation_tasks.annotator_id"],
+            ondelete="RESTRICT",
+            name="fk_annotation_submissions_task_annotator",
+        ),
+        ForeignKeyConstraint(
+            ["guideline_label_id", "guideline_version_id"],
+            ["guideline_labels.id", "guideline_labels.guideline_version_id"],
+            ondelete="RESTRICT",
+            name="fk_annotation_submissions_label_version",
+        ),
+        CheckConstraint("submission_number > 0", name="submission_number_positive"),
+        CheckConstraint("confidence_score IS NULL OR confidence_score BETWEEN 1 AND 5", name="confidence_score_range"),
+        Index("ix_annotation_submissions_annotator", "annotator_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    task_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    annotator_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    submission_number: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    guideline_version_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    guideline_label_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    confidence_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    rationale: Mapped[str | None] = mapped_column(Text, nullable=True)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

@@ -4,6 +4,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes.auth import router as auth_router
 from app.api.routes.datasets import router as datasets_router
 from app.api.routes.health import router as health_router
+from app.api.routes.guidelines import router as guidelines_router
+from app.api.routes.projects import router as projects_router
+from app.api.routes.annotations import router as annotations_router
 from app.core.config import settings
 
 
@@ -13,7 +16,7 @@ app = FastAPI(
         "QueueSure - Customer Support Intent "
         "Annotation and Dataset Quality Platform"
     ),
-    version="0.2.0",
+    version="0.3.0",
 )
 
 app.add_middleware(
@@ -27,6 +30,9 @@ app.add_middleware(
 app.include_router(health_router, prefix=settings.api_v1_prefix)
 app.include_router(auth_router, prefix=settings.api_v1_prefix)
 app.include_router(datasets_router, prefix=settings.api_v1_prefix)
+app.include_router(guidelines_router, prefix=settings.api_v1_prefix)
+app.include_router(projects_router, prefix=settings.api_v1_prefix)
+app.include_router(annotations_router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/")
