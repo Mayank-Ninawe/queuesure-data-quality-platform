@@ -1,0 +1,387 @@
+record_id,text,reference_intent,source_split,source_row_number
+QS-B77-0001,I requested $100 but only got $20,wrong_amount_of_cash_received,train,2405
+QS-B77-0002,how do i find out about transfers,receiving_money,train,7359
+QS-B77-0003,Why isn't my refund showing in my statement?,Refund_not_showing_up,train,5807
+QS-B77-0004,how to get new card after atm eats it,card_swallowed,train,6295
+QS-B77-0005,How old do you need to be to open an account?,age_limit,train,1614
+QS-B77-0006,How long will it take the money to appear in my account?,transfer_timing,train,6667
+QS-B77-0007,I still want to use my account but haven't verified is that OK?,why_verify_identity,train,3824
+QS-B77-0008,What do I do to unblock my PIN?,pin_blocked,train,1745
+QS-B77-0009,"I need my card topped up,",topping_up_by_card,train,4331
+QS-B77-0010,I need more money in my account. Can I add more by transferring?,transfer_into_account,train,7628
+QS-B77-0011,Can you please tell me why I was charged an extra fee on my transfer?,transfer_fee_charged,train,7179
+QS-B77-0012,What do I do?  The ATM took my card!,card_swallowed,train,6285
+QS-B77-0013,How long does it take for something to be delivered to the U.S?,card_delivery_estimate,train,1112
+QS-B77-0014,What is the cost and time frame of getting a new card?,card_about_to_expire,train,9524
+QS-B77-0015,"About two days ago now, I made a transfer from France but it hasn't arrived yet. Is it possible that the international transfer just takes longer?",balance_not_updated_after_bank_transfer,train,8620
+QS-B77-0016,What is the source of the money in my account?,verify_source_of_funds,train,6593
+QS-B77-0017,I think my card payment was cancelled. What happened?,reverted_card_payment?,train,6795
+QS-B77-0018,Where is the money that I transferred.,balance_not_updated_after_bank_transfer,train,8619
+QS-B77-0019,I need to find the card I received in the app.,card_linking,train,222
+QS-B77-0020,How can I top up with Google play?,apple_pay_or_google_pay,train,9768
+QS-B77-0021,How long does it take for the card to come?,card_delivery_estimate,train,1067
+QS-B77-0022,What is the maximum number of transactions I can do with a disposable card?,disposable_card_limits,train,4423
+QS-B77-0023,I want to top up my account with a cheque,top_up_by_cash_or_cheque,train,7958
+QS-B77-0024,"I heard you have an auto-top up option, where do I find that?",automatic_top_up,train,1222
+QS-B77-0025,I entered my pin wrong  too many times.,pin_blocked,train,1746
+QS-B77-0026,In the app I see a direct debit that I don't recognize.,direct_debit_payment_not_recognised,train,4781
+QS-B77-0027,Please help me with my card. As i have tried to use my card in two different ATMs but repeatedly it was declining by ATM.,declined_cash_withdrawal,train,5046
+QS-B77-0028,What does a transfer cost?,top_up_by_bank_transfer_charge,train,1879
+QS-B77-0029,Which fiat currencies are supported by you?,fiat_currency_support,train,901
+QS-B77-0030,Why can't the person I sent the money transfer to see it?,transfer_not_received_by_recipient,train,2777
+QS-B77-0031,Can I use as many top-ups as I want?,top_up_limits,train,2311
+QS-B77-0032,The bank machine didn't give my card back how do I get a new one fast?,card_swallowed,train,6283
+QS-B77-0033,What are the reasons a beneficiary would be denied?,beneficiary_not_allowed,train,7009
+QS-B77-0034,"I have an unknown debit charge in my statement, why?",direct_debit_payment_not_recognised,train,4693
+QS-B77-0035,Any place that takes Mastercard would be fine.,card_acceptance,train,3125
+QS-B77-0036,"I forgot my phone at the hotel, so I can't access the app.",lost_or_stolen_phone,train,5261
+QS-B77-0037,What are Interbanks current exchange rates?,exchange_rate,train,328
+QS-B77-0038,Can I get a card although I'm not in the UK,country_support,train,9962
+QS-B77-0039,I want to apply for a Visa card.,visa_or_mastercard,train,4119
+QS-B77-0040,How fast are transfers from Europe?,transfer_timing,train,6668
+QS-B77-0041,I sent a transfer and it has been pending for awhile. How long will it stay pending?,pending_transfer,train,6001
+QS-B77-0042,Why would you decline my card?,declined_card_payment,train,5934
+QS-B77-0043,The rate applied to my foreign currency at an ATM was incorrect.,wrong_exchange_rate_for_cash_withdrawal,train,8355
+QS-B77-0044,Is it possible to top up using a cheque?,top_up_by_cash_or_cheque,train,8000
+QS-B77-0045,"There's a problem - I bought something about a week or two ago but just today the payment somehow came back into my account! I already received the item though, what's going on here?",reverted_card_payment?,train,6824
+QS-B77-0046,"I moved, can I edit my personal details?",edit_personal_details,train,3700
+QS-B77-0047,"I'd rather not use my physical card, how can I get a virtual card?",getting_virtual_card,train,3029
+QS-B77-0048,My atm withdraw is stillpending,pending_cash_withdrawal,train,864
+QS-B77-0049,Can you tell me what the disposable cards are used for?,get_disposable_virtual_card,train,8441
+QS-B77-0050,Am I able to add money into my account using my American Express?,supported_cards_and_currencies,train,2873
+QS-B77-0051,My thoughts were that you offered crypto top up which does not seem to be working. The money has now been taken from my account. What is the problem here?,top_up_reverted,train,3202
+QS-B77-0052,Why is my beneficiary not working?,beneficiary_not_allowed,train,7125
+QS-B77-0053,Is it possible to link a new card?,card_linking,train,253
+QS-B77-0054,Why do you need verification for my identity?,why_verify_identity,train,3781
+QS-B77-0055,Why isn't my cash deposit showing up in my account?,balance_not_updated_after_cheque_or_cash_deposit,train,3342
+QS-B77-0056,How do I know what the exchange rate will be when I make an exchange.,exchange_rate,train,367
+QS-B77-0057,I need to cancel a transaction on my debit card.,direct_debit_payment_not_recognised,train,4754
+QS-B77-0058,when will I get my refund?,Refund_not_showing_up,train,5684
+QS-B77-0059,When I topped up the app reverted it.,top_up_reverted,train,3245
+QS-B77-0060,"Is there a fee when I get cash from an ATM? Is there a limit I can take out? If there is a fee, what is it?",cash_withdrawal_charge,train,9440
+QS-B77-0061,I tried to pull cash from an ATM but it wouldn't let me.,declined_cash_withdrawal,train,5006
+QS-B77-0062,I am required to make several disposable cards every day.,disposable_card_limits,train,4415
+QS-B77-0063,Where can I check to see where the money in my account came from?,verify_source_of_funds,train,6585
+QS-B77-0064,I need to renew a card that's about to expire,card_about_to_expire,train,9611
+QS-B77-0065,I tried activation my card and it didn't employment,activate_my_card,train,9196
+QS-B77-0066,What do you do with all the identity information you're collecting from me?,why_verify_identity,train,3881
+QS-B77-0067,Do I have to pay extra if I use an international card to top up my account?,top_up_by_card_charge,train,9076
+QS-B77-0068,Why can't I top up by cheque?,top_up_by_cash_or_cheque,train,7981
+QS-B77-0069,Are there any fiat currencies that you will not work with?,fiat_currency_support,train,903
+QS-B77-0070,A transfer could not be completed.,failed_transfer,train,7439
+QS-B77-0071,How come I did not get a virtual card yet?,getting_virtual_card,train,3043
+QS-B77-0072,I tried to use my disposable virtual card to pay a subscription to the gym and it got rejected. Any ideas why?,virtual_card_not_working,train,8202
+QS-B77-0073,Do you know when the withdrawal will show?,pending_cash_withdrawal,train,775
+QS-B77-0074,Why was I charged a fee for withdrawing money?,cash_withdrawal_charge,train,9513
+QS-B77-0075,"I was overcharged at an ATM while on vacation. I needed cash so I had to use it, but your charges are outregous and I wish I would have known beforehand.",wrong_exchange_rate_for_cash_withdrawal,train,8227
+QS-B77-0076,How do I request a refund?,request_refund,train,5480
+QS-B77-0077,Why is the payment from my card still pending?,pending_card_payment,train,5238
+QS-B77-0078,Looks like my top-up has been cancelled,top_up_failed,train,8598
+QS-B77-0079,"Sort your top up out please! It's been pending since an hour already, can you please make this go through asap I really need the money",pending_top_up,train,1937
+QS-B77-0080,I forgot my password to get into the app!,passcode_forgotten,train,4833
+QS-B77-0081,How many days does a regular transaction take to complete?  I see a pending payment that hasn't changed in the last several days.,pending_card_payment,train,5229
+QS-B77-0082,When will my cash withdrawal show/,pending_cash_withdrawal,train,805
+QS-B77-0083,Can I use SWIFT transfers?,top_up_by_bank_transfer_charge,train,1847
+QS-B77-0084,want a new card what are the fees,card_about_to_expire,train,9584
+QS-B77-0085,Can I mail in a check to top up?,top_up_by_cash_or_cheque,train,7949
+QS-B77-0086,How do I cancel a transfer?,cancel_transfer,train,2135
+QS-B77-0087,"I tried to get money out of the Notting Hill ATM earlier, but I wasn't able to get it to work. Is my card with issue? It's the first time I tried using it.",declined_cash_withdrawal,train,5007
+QS-B77-0088,A withdraw I tried to make at the ATM was declined I don't know why.,declined_cash_withdrawal,train,4968
+QS-B77-0089,What do I do if I believe to be a victim of credit card fraud?,compromised_card,train,4509
+QS-B77-0090,What is this random charge of one pound doing on my account?,extra_charge_on_statement,train,723
+QS-B77-0091,Will be Apple Watch be able to let me top up?,apple_pay_or_google_pay,train,9733
+QS-B77-0092,How do I get a spare card?,getting_spare_card,train,7854
+QS-B77-0093,"When I was traveling abroad, the exchange rate was applied wrong.",card_payment_wrong_exchange_rate,train,558
+QS-B77-0094,Why isn't my Google Pay top up working for me? Did I do something wrong?,apple_pay_or_google_pay,train,9738
+QS-B77-0095,What ATMs can I use my card?,atm_support,train,4575
+QS-B77-0096,I have kids and I'm curious at what age could they start to use your service.,age_limit,train,1618
+QS-B77-0097,Help me figure out why my transfer was declined,declined_transfer,train,5613
+QS-B77-0098,"I tried to get money out of an ATM in Notting Hill earlier, but it didn't work. Is my card actually working? It's the first time I tried using it",declined_cash_withdrawal,train,4986
+QS-B77-0099,Help me!  I don't know what my password is.,passcode_forgotten,train,4815
+QS-B77-0100,Where is the closest ATM I can use?,atm_support,train,4580
+QS-B77-0101,What is the proper way to activate a card?,activate_my_card,train,9337
+QS-B77-0102,Someone used my card without my permission.,compromised_card,train,4505
+QS-B77-0103,what currencies can i exchange between on your app?,exchange_via_app,train,1470
+QS-B77-0104,What's going on with my card? I've tried multiple times and it never goes through.,card_not_working,train,1353
+QS-B77-0105,There's a cash withdrawal I didn't make,cash_withdrawal_not_recognised,train,8804
+QS-B77-0106,Why do I have to pay extra for using my card?,card_payment_fee_charged,train,2591
+QS-B77-0107,Please help me cancel a transaction.,cancel_transfer,train,2122
+QS-B77-0108,How many top-ups am I allowed to do?,top_up_limits,train,2243
+QS-B77-0109,"I reside in the US, but I want a card.",country_support,train,9944
+QS-B77-0110,What can i pay with out  fees,card_payment_fee_charged,train,2562
+QS-B77-0111,Can currencies be exchanged on this app?,exchange_via_app,train,1396
+QS-B77-0112,Why is my card payment cancelled?,reverted_card_payment?,train,6820
+QS-B77-0113,Is the PIN sent in another message?,get_physical_card,train,4087
+QS-B77-0114,"I was told to verify my identity, how do I do that?",verify_my_identity,train,9825
+QS-B77-0115,Why hasn't the transfer shown up in my account yet?,transfer_timing,train,6661
+QS-B77-0116,Can I get some help to get me card activated?,activate_my_card,train,9206
+QS-B77-0117,What should I do if I don't know my password?,passcode_forgotten,train,4819
+QS-B77-0118,I need to order a new card as my old one will expire soon. Can you tell me how to order a new one?,card_about_to_expire,train,9569
+QS-B77-0119,I made a cash deposit to my account but it is not there,balance_not_updated_after_cheque_or_cash_deposit,train,3480
+QS-B77-0120,Do I need my phone to use the app?,lost_or_stolen_phone,train,5350
+QS-B77-0121,Is it possible to reactivate the card I thought I lost but found this morning in my jacket?,card_linking,train,272
+QS-B77-0122,How many top-ups can I use?,top_up_limits,train,2301
+QS-B77-0123,I am interested in cancelling a purchase,request_refund,train,5435
+QS-B77-0124,"I can't make any transfers, they won't go through, the details are correct as I checked them.  Can you look in to this please?",declined_transfer,train,5595
+QS-B77-0125,I believe there is a mistake because a payment I didn't make shows in my app.,card_payment_not_recognised,train,3620
+QS-B77-0126,"I have done a transfer within the country the day before yesterday, but it's still not there yet. Can you please check what's going on with that, the account number definitely is the right one, I've checked that several times already.",transfer_not_received_by_recipient,train,2845
+QS-B77-0127,i'm not satisfied with the services and no longer want to be a customer,terminate_account,train,6165
+QS-B77-0128,How do your exchange rates factor in?,exchange_rate,train,365
+QS-B77-0129,Seems like my top up has been cancelled,top_up_reverted,train,3173
+QS-B77-0130,Why do I have a strange payment on my statement?,card_payment_not_recognised,train,3548
+QS-B77-0131,I don't have a password.,passcode_forgotten,train,4872
+QS-B77-0132,A withdrawal is showing that I don't recognize,cash_withdrawal_not_recognised,train,8900
+QS-B77-0133,I need a single use card for shopping online,get_disposable_virtual_card,train,8463
+QS-B77-0134,Do you accept credit cards from the US,supported_cards_and_currencies,train,2911
+QS-B77-0135,I was charged for using my card?,card_payment_fee_charged,train,2632
+QS-B77-0136,Is there a specific date i can have it delivered?,card_delivery_estimate,train,1061
+QS-B77-0137,I noticed my transfer was declined.,declined_transfer,train,5570
+QS-B77-0138,Are top-ups unlimited?,top_up_limits,train,2236
+QS-B77-0139,Do I have to pay more for exchanges?,exchange_charge,train,9045
+QS-B77-0140,How can many disposable cards can I have per day?,disposable_card_limits,train,4372
+QS-B77-0141,Last week I put a cash deposit into my account and it is still isn't there.,balance_not_updated_after_cheque_or_cash_deposit,train,3318
+QS-B77-0142,When will my new card arrive?,card_arrival,train,104
+QS-B77-0143,Someone else might be using my card without my permission.,compromised_card,train,4531
+QS-B77-0144,"
+Do I need to go to a physical bank to change my PIN?",change_pin,train,6966
+QS-B77-0145,What is the age limit?,age_limit,train,1610
+QS-B77-0146,I made a transfer and was charged an extra fee!,transfer_fee_charged,train,7308
+QS-B77-0147,I did not ask for the amount of cash that I received.,wrong_amount_of_cash_received,train,2418
+QS-B77-0148,There is a payment that is not mine in the App.,card_payment_not_recognised,train,3551
+QS-B77-0149,Why is it taking so long for my pending transaction to post as cleared?,pending_transfer,train,6015
+QS-B77-0150,How long does it take for a new card to ship?,card_arrival,train,37
+QS-B77-0151,What can I use to verify my identity?,verify_my_identity,train,9848
+QS-B77-0152,Can I use my virtual card for recurring monthly payments?,virtual_card_not_working,train,8199
+QS-B77-0153,Can I pay online with my card?,card_acceptance,train,3111
+QS-B77-0154,Which ATMs accept Mastercard?,atm_support,train,4585
+QS-B77-0155,I got charged a fee for transferring money.,transfer_fee_charged,train,7186
+QS-B77-0156,Can my salary be received and transferred to my current currency in my country?,receiving_money,train,7397
+QS-B77-0157,How can I transfer money to this account from another bank?,transfer_into_account,train,7669
+QS-B77-0158,My card was eaten by the cash machine what do I do?,card_swallowed,train,6296
+QS-B77-0159,What are the additional charges for a SWIFT transfer?,top_up_by_bank_transfer_charge,train,1894
+QS-B77-0160,I do not have the information to verify my identify.,unable_to_verify_identity,train,3944
+QS-B77-0161,Do you have a limit for someone's age?,age_limit,train,1639
+QS-B77-0162,Do I have to pay for a physical card?,order_physical_card,train,8052
+QS-B77-0163,"On a card top-up, where can I verify?",verify_top_up,train,7739
+QS-B77-0164,Changing my PIN,change_pin,train,6974
+QS-B77-0165,still need to get card pin,get_physical_card,train,4064
+QS-B77-0166,Do yo charge a fee for exchanging foreign currencies?,exchange_charge,train,9009
+QS-B77-0167,Is there a way to revert a transaction?,cancel_transfer,train,2141
+QS-B77-0168,How can I get a refund for an item I purchased but has not yet arrived?,request_refund,train,5426
+QS-B77-0169,Why didn't I receive the correct exchange rate for an item that I purchased?,card_payment_wrong_exchange_rate,train,552
+QS-B77-0170,"Why do you keep declining my transfers? It's been working well so far, but when I just tried to buy something, the card got declined. I tried it a few times, but same thing happened every try.",declined_transfer,train,5548
+QS-B77-0171,Can I trace where my funds came from?,verify_source_of_funds,train,6488
+QS-B77-0172,Why didn't I receive the right amount of cash at the ATM?,wrong_amount_of_cash_received,train,2376
+QS-B77-0173,My card won't work at all for anything.,card_not_working,train,1280
+QS-B77-0174,"ATMs, which ones will accept this card?",atm_support,train,4629
+QS-B77-0175,I believe my top up did not work.,top_up_failed,train,8553
+QS-B77-0176,I can't find my refund. Please help.,Refund_not_showing_up,train,5774
+QS-B77-0177,I was spending cash with my card and got a fee.,card_payment_fee_charged,train,2604
+QS-B77-0178,How do I actually obtain a card myself?,order_physical_card,train,8116
+QS-B77-0179,Why did I get charged more for using my card?,card_payment_fee_charged,train,2664
+QS-B77-0180,What are the reasons for my beneficiary not being allowed?,beneficiary_not_allowed,train,7007
+QS-B77-0181,"I was trying to use contactless earlier, but it didn't work.",contactless_not_working,train,1812
+QS-B77-0182,How much does it cost for additional cards?,getting_spare_card,train,7899
+QS-B77-0183,My virtual card is just not going through.,virtual_card_not_working,train,8171
+QS-B77-0184,Why is my transfer more expensive than I thought?,transfer_fee_charged,train,7182
+QS-B77-0185,what documents do i need to verify who i am,verify_my_identity,train,9874
+QS-B77-0186,Tell me why I need top-up to be verified?,verify_top_up,train,7783
+QS-B77-0187,What is the maximum transactions I can use on a disposable card?,disposable_card_limits,train,4396
+QS-B77-0188,Where are you present globally?,country_support,train,9903
+QS-B77-0189,I entered the wrong pin too many times and now I think it's blocked. What do I do?,pin_blocked,train,1772
+QS-B77-0190,How many cards am I allowed?,getting_spare_card,train,7835
+QS-B77-0191,"If I need an additional card, is there a fee for that?",getting_spare_card,train,7869
+QS-B77-0192,Why hasn't the money I transferred into my account shown up yet?,balance_not_updated_after_bank_transfer,train,8731
+QS-B77-0193,How do I get this damn virtual card to work?,virtual_card_not_working,train,8185
+QS-B77-0194,I'm a new customer and tried topping up today for the first time. It's still pending and doesn't seem to be working. I need to get this fixed.,pending_top_up,train,1974
+QS-B77-0195,Give me a refund,request_refund,train,5445
+QS-B77-0196,"I needed cash today, so I used another provider's ATM, and when I attempted to withdraw, it declined. I just checked it out and I'm still showing my account with that amount pending! I didn't take any money out, it was declined, so I don't want that to be processed as a withdrawal.",pending_cash_withdrawal,train,878
+QS-B77-0197,Can I have a second card issued to another family member?,getting_spare_card,train,7859
+QS-B77-0198,What's my pin number?,get_physical_card,train,4049
+QS-B77-0199,The purchase I made is still pending.,pending_card_payment,train,5095
+QS-B77-0200,Why do I have two charges It should only be one charge?,transaction_charged_twice,train,6448
+QS-B77-0201,Why won't my card work anymore?,card_not_working,train,1327
+QS-B77-0202,My top-up failed to go through.,top_up_failed,train,8612
+QS-B77-0203,Can my friends top up my account?,topping_up_by_card,train,4244
+QS-B77-0204,I need my payment in another currency,receiving_money,train,7358
+QS-B77-0205,What is the time frame that it usually takes for a transfer to come through? I have a friend needing it immediately but it has yet to come through.,transfer_not_received_by_recipient,train,2700
+QS-B77-0206,How come there is a duplicate charge on my card?,transaction_charged_twice,train,6442
+QS-B77-0207,Please can i get a disposable virtual card as well?,get_disposable_virtual_card,train,8408
+QS-B77-0208,There are funds showing in my app that I did not receive.,cash_withdrawal_not_recognised,train,8930
+QS-B77-0209,"Hey, I got charged extra for some reason when I purchased an app. Is this a hidden fee or something? I don't think it's very cool.",extra_charge_on_statement,train,594
+QS-B77-0210,My Apple Pay top up with my American Express card is not working? Please tell me why,apple_pay_or_google_pay,train,9751
+QS-B77-0211,"What are my options for topping up, automatic and/or manual?",automatic_top_up,train,1187
+QS-B77-0212,Do you know why my card payment has been declined?,declined_card_payment,train,5839
+QS-B77-0213,How do I verify my ID?,verify_my_identity,train,9815
+QS-B77-0214,When I got cash I was charged an extra fee!  Explain!,cash_withdrawal_charge,train,9372
+QS-B77-0215,How to I switch my money for the money used in another country?,exchange_via_app,train,1441
+QS-B77-0216,Is a bank transfer acceptable for topping up my account?,transfer_into_account,train,7641
+QS-B77-0217,Can someone assist me with activating my new card?,activate_my_card,train,9264
+QS-B77-0218,Will you charge me if I top up by card?,top_up_by_card_charge,train,9071
+QS-B77-0219,How do I get to the virtual cards?,getting_virtual_card,train,3006
+QS-B77-0220,I need a new PIN number.,pin_blocked,train,1778
+QS-B77-0221,Why won't my transfer go through?,failed_transfer,train,7468
+QS-B77-0222,Could I get tracking on the card?,card_arrival,train,95
+QS-B77-0223,How do I set my physical card PIN?,get_physical_card,train,4046
+QS-B77-0224,Do you accept cheques for top-up?,top_up_by_cash_or_cheque,train,7998
+QS-B77-0225,What different currencies can I get?,exchange_via_app,train,1453
+QS-B77-0226,I received less cash than the amount I specified in the ATM.,wrong_amount_of_cash_received,train,2359
+QS-B77-0227,What can I do if my card still hasn't arrived after 2 weeks?,card_arrival,train,2
+QS-B77-0228,How do I get a new card as your machine swallowed mine!,card_swallowed,train,6293
+QS-B77-0229,Is there an extra charge to exchange different currencies?,exchange_charge,train,9061
+QS-B77-0230,Somebody used my card without my knowledge!,compromised_card,train,4535
+QS-B77-0231,I received a decline message on a transfer,declined_transfer,train,5632
+QS-B77-0232,My card payment won't work.,declined_card_payment,train,5966
+QS-B77-0233,"I received my Virtual card information, but was unable to use it to make a purchase. Why did this happen and what can I do?",virtual_card_not_working,train,8196
+QS-B77-0234,How long does it take for my payment to process?,pending_card_payment,train,5192
+QS-B77-0235,What is the reason a transfer shows as pending?,pending_transfer,train,6003
+QS-B77-0236,Which merchants accept my card?,card_acceptance,train,3133
+QS-B77-0237,when will the balance on my account change form a transfer,balance_not_updated_after_bank_transfer,train,8691
+QS-B77-0238,The app reverted the payment I made.,reverted_card_payment?,train,6736
+QS-B77-0239,"After my checque or cash deposit, my balance didn't update.",balance_not_updated_after_cheque_or_cash_deposit,train,3478
+QS-B77-0240,help me find where this money came from,verify_source_of_funds,train,6523
+QS-B77-0241,I haven't received my virtual card yet!!,getting_virtual_card,train,3002
+QS-B77-0242,"I might need to exchange between USD and GBP, is this possible with your app?",exchange_via_app,train,1402
+QS-B77-0243,I need to change my address in the personal details.,edit_personal_details,train,3670
+QS-B77-0244,"I logged in wrong and am blocked, how do I log in?",pin_blocked,train,1715
+QS-B77-0245,There is a cash withdrawal from an ATM listed but I don't remember making this withdrawal.,cash_withdrawal_not_recognised,train,8823
+QS-B77-0246,Could you explain why my card payment did not work?,declined_card_payment,train,5925
+QS-B77-0247,Why hasn't my transaction completed?,transfer_not_received_by_recipient,train,2857
+QS-B77-0248,I need to know where my funds come from.,verify_source_of_funds,train,6521
+QS-B77-0249,Can I have money in more than one currency in my account?,fiat_currency_support,train,886
+QS-B77-0250,Can you make sure I get a MasterCard and not a Visa?,visa_or_mastercard,train,4224
+QS-B77-0251,What ATM machines allow this card?,atm_support,train,4569
+QS-B77-0252,"If I need to transfer something quick from China, how long does that take?",transfer_timing,train,6664
+QS-B77-0253,The app is not able to realize that it is me.,unable_to_verify_identity,train,3922
+QS-B77-0254,What cards do you support,supported_cards_and_currencies,train,2991
+QS-B77-0255,"This is frustrating, I'm at work and my transfers are not going through. I keep getting an error message, I do not have time for this.",beneficiary_not_allowed,train,7083
+QS-B77-0256,"Hi, I am currently in the process of buying a flat and I am waiting for the mortgage to go through but it keeps showing up as an error.  Do you know what could be causing this and can you help me get the money over.",failed_transfer,train,7451
+QS-B77-0257,Did  my transfer fail?,failed_transfer,train,7445
+QS-B77-0258,can I choose delivery times to suite me?,card_delivery_estimate,train,1031
+QS-B77-0259,I need to know what flat currencies you support for holding and exchange.,fiat_currency_support,train,895
+QS-B77-0260,How can I fix my card if the contactless function didn't work this morning?,contactless_not_working,train,1811
+QS-B77-0261,How do I order a card?,order_physical_card,train,8122
+QS-B77-0262,"Help!  I fear that my card was stolen,",lost_or_stolen_card,train,1501
+QS-B77-0263,In what increments can I top-up my card?,automatic_top_up,train,1157
+QS-B77-0264,Why is a transfer I have still pending?,pending_transfer,train,5997
+QS-B77-0265,I believe that someone is using my card without my knowledge!,compromised_card,train,4483
+QS-B77-0266,My address needs to be changed.,edit_personal_details,train,3739
+QS-B77-0267,What is the age requirement?,age_limit,train,1660
+QS-B77-0268,Tell my why my top-up is pending.,pending_top_up,train,1977
+QS-B77-0269,Where can i find the virtual card?,getting_virtual_card,train,3028
+QS-B77-0270,Why is there an identify check?,why_verify_identity,train,3836
+QS-B77-0271,What do I have to do to get the contactless to work?,contactless_not_working,train,1791
+QS-B77-0272,How come there is an extra fee on my statement?,extra_charge_on_statement,train,701
+QS-B77-0273,There is a direct debit charge on my account that I don't recognize.,direct_debit_payment_not_recognised,train,4706
+QS-B77-0274,€1 was in my statement as an extra fee.,extra_charge_on_statement,train,592
+QS-B77-0275,"As I double checked that I have the correct account details that i submitted , they're right for sure. Transfer is still pending so far.",pending_transfer,train,6024
+QS-B77-0276,"I thought I left my card at a restaurant, but they claim not to have it and now I don't have any idea where it is. I'm so worried that someone might be using it fraudulently. Is there any way to look into this?",lost_or_stolen_card,train,1498
+QS-B77-0277,What's the deal? Money has just disappeared out of my account. I thought you offered crypto top up and it doesn't seem to working.,top_up_reverted,train,3277
+QS-B77-0278,I can't get my actual card to work,card_not_working,train,1338
+QS-B77-0279,Where is my money transfer?,transfer_timing,train,6616
+QS-B77-0280,"Recently, a few weeks ago there was a transaction made on my account by some seller that I don't recognize. I am very certain that didn't happen  and will like for you to trace back to make sure.",direct_debit_payment_not_recognised,train,4707
+QS-B77-0281,Is there a fee for topping up a card?,top_up_by_card_charge,train,9140
+QS-B77-0282,Are there any fees if I want to add money using an international card?,top_up_by_card_charge,train,9167
+QS-B77-0283,Remove my account immediately.,terminate_account,train,6139
+QS-B77-0284,Why was I denied the option to transfer money to a selected beneficiary?,beneficiary_not_allowed,train,7132
+QS-B77-0285,There was a transaction this morning that I'd like to reverse.,cancel_transfer,train,2231
+QS-B77-0286,"The service here is horrible, I want to delete my account.",terminate_account,train,6237
+QS-B77-0287,My top up is not showing up in my wallet!,topping_up_by_card,train,4290
+QS-B77-0288,"I'd like to get a Visa card, please.",visa_or_mastercard,train,4175
+QS-B77-0289,Can you tell me why I was charged to withdraw cash?,cash_withdrawal_charge,train,9414
+QS-B77-0290,"For SEPA transfers, what kind of charge will be applied?",top_up_by_bank_transfer_charge,train,1901
+QS-B77-0291,"Hello, I tried to take out some money out of the ATM, but it's still showing that it's pending? I really don't want to be charged for this.",pending_cash_withdrawal,train,872
+QS-B77-0292,Why was my top-up declined?,top_up_reverted,train,3246
+QS-B77-0293,How long does it take for my id to verify?,unable_to_verify_identity,train,3947
+QS-B77-0294,Someone stole my card!,lost_or_stolen_card,train,1502
+QS-B77-0295,I'm being asked for a verification code. Where do I find it?,verify_top_up,train,7796
+QS-B77-0296,Why did they charge me an extra $1?,extra_charge_on_statement,train,573
+QS-B77-0297,"I attempted to top up using my card, but now the money just disappeared?",topping_up_by_card,train,4258
+QS-B77-0298,How do I go about changing my address?,edit_personal_details,train,3676
+QS-B77-0299,"When I tried to transfer funds to my friend today I was unable to do so, why?",failed_transfer,train,7559
+QS-B77-0300,What's up with verifying top-ups?,verify_top_up,train,7766
+QS-B77-0301,I prefer Mastecard.,visa_or_mastercard,train,4105
+QS-B77-0302,Do I need to order a new card if mine is expiring?,card_about_to_expire,train,9572
+QS-B77-0303,My refund has not shown up in my account.   Where is it?,Refund_not_showing_up,train,5790
+QS-B77-0304,Is my card lost? I am still waiting for it to be delivered.,card_arrival,train,47
+QS-B77-0305,What reasons would a topup fail?,top_up_failed,train,8502
+QS-B77-0306,My things were stolen and I need to know if I can still use this app.,lost_or_stolen_phone,train,5369
+QS-B77-0307,Which countries are supported,country_support,train,9905
+QS-B77-0308,Could you please put a freeze on my card?  There are some payments on it that I don't know where they came from.,card_payment_not_recognised,train,3599
+QS-B77-0309,Which type of card will I receive?,visa_or_mastercard,train,4143
+QS-B77-0310,The terminal I paid at wouldn't take my card. Is something wrong?,contactless_not_working,train,1792
+QS-B77-0311,The exchange rate I was charged for a purchase was not right.,card_payment_wrong_exchange_rate,train,408
+QS-B77-0312,Can I change my PIN on holiday?,change_pin,train,6999
+QS-B77-0313,I bought an item that I was charged a different exchange rate for.,card_payment_wrong_exchange_rate,train,533
+QS-B77-0314,I need a disposable virtual card.,get_disposable_virtual_card,train,8420
+QS-B77-0315,"I have found my lost or stolen card, would I still have to activate the new card that was sent to me through the mail in order to access my account?",card_linking,train,217
+QS-B77-0316,I was charged an incorrect exchange rate for a withdrawal.,wrong_exchange_rate_for_cash_withdrawal,train,8350
+QS-B77-0317,I was charged twice for the same thing.,transaction_charged_twice,train,6454
+QS-B77-0318,I moved to a new city and need to change my address,edit_personal_details,train,3660
+QS-B77-0319,WHAT IS THE ATMOSPHERE OF IT,card_acceptance,train,3108
+QS-B77-0320,Are there restrictions on disposable virtual cards?,disposable_card_limits,train,4380
+QS-B77-0321,Foreign currency rates were put in wrong at an ATM i used.,wrong_exchange_rate_for_cash_withdrawal,train,8226
+QS-B77-0322,I can't find my card! Can you help?,lost_or_stolen_card,train,1483
+QS-B77-0323,What am i missing to verify my id?,unable_to_verify_identity,train,3943
+QS-B77-0324,I did a card payment but its status is still coming as pending. Please check and inform when it would complete.,pending_card_payment,train,5185
+QS-B77-0325,I seem to of forgotten my passcode.,passcode_forgotten,train,4837
+QS-B77-0326,Help me activate my new card.,activate_my_card,train,9190
+QS-B77-0327,Why has my payment been declined? I paid by card.,declined_card_payment,train,5873
+QS-B77-0328,I need to close my account.  Your company is terrible!,terminate_account,train,6232
+QS-B77-0329,"I think I was charged twice, please help!",transaction_charged_twice,train,6317
+QS-B77-0330,Unable to use my American Express with Apple Pay to top up my account,apple_pay_or_google_pay,train,9707
+QS-B77-0331,How and where can I find the identity checks?,verify_my_identity,train,9780
+QS-B77-0332,I have a transaction showing up more than once.,transaction_charged_twice,train,6468
+QS-B77-0333,When will my cheque be processed?,balance_not_updated_after_cheque_or_cash_deposit,train,3332
+QS-B77-0334,How can I use my credit card to transfer money?,topping_up_by_card,train,4334
+QS-B77-0335,Why hasn't my friend received the transaction?,transfer_not_received_by_recipient,train,2784
+QS-B77-0336,I think the exchange rate for my for my cash withdrawal is wrong,wrong_exchange_rate_for_cash_withdrawal,train,8222
+QS-B77-0337,"I only have one more US credit card, is it accepted?",supported_cards_and_currencies,train,2976
+QS-B77-0338,Can I transfer using SWIFT?,top_up_by_bank_transfer_charge,train,1892
+QS-B77-0339,Is my country's currency supported by your system?,fiat_currency_support,train,934
+QS-B77-0340,What are the exchange rates?,exchange_rate,train,376
+QS-B77-0341,I'm having trouble with proving my identity.,unable_to_verify_identity,train,3970
+QS-B77-0342,I withdrew $100 but only received $20,wrong_amount_of_cash_received,train,2463
+QS-B77-0343,Can you tell me how to get a disposable virtual card?,get_disposable_virtual_card,train,8457
+QS-B77-0344,Is there a reason I was charged an extra fee for using the ATM?,cash_withdrawal_charge,train,9397
+QS-B77-0345,Are you sure this is the interbank exchange rate? This rate is really bad.,card_payment_wrong_exchange_rate,train,517
+QS-B77-0346,Why can't I see my funds after I topped up?,pending_top_up,train,2022
+QS-B77-0347,Is there an additional cost to exchange currencies?,exchange_charge,train,8998
+QS-B77-0348,How can I fund another account with my American Express?,supported_cards_and_currencies,train,2887
+QS-B77-0349,Can I change my PIN without going to a bank branch?,change_pin,train,6977
+QS-B77-0350,"When exchanging currencies, is there an extra fee?",exchange_charge,train,8957
+QS-B77-0351,How can I fix my contactless?,contactless_not_working,train,1804
+QS-B77-0352,"I need to get a card, how do I do that?",order_physical_card,train,8139
+QS-B77-0353,"I recently reported my card as missing/lost, and I just found it. Can I still use it?",card_linking,train,243
+QS-B77-0354,Help me delete my account.  I am not satisfied with the service.,terminate_account,train,6200
+QS-B77-0355,What can you tell me about the card PIN?,get_physical_card,train,4032
+QS-B77-0356,"Hi. About two hours ago I made a transfer from my bank which is in the UK, but I don't see it yet! Would you check what's going on with it, please?",balance_not_updated_after_bank_transfer,train,8719
+QS-B77-0357,"My phone was stolen yesterday, can you help me with this?",lost_or_stolen_phone,train,5302
+QS-B77-0358,Can I transfer my payroll to the bank?,receiving_money,train,7361
+QS-B77-0359,How long does it take for deliver to the US?,card_delivery_estimate,train,1040
+QS-B77-0360,Can you explain to me the way to verify my top up has gone through?,verify_top_up,train,7687
+QS-B77-0361,Why has my top up not gone through yet?,pending_top_up,train,1986
+QS-B77-0362,"I wanted to transfer money to another account, but now I don't have to so I'd like to cancel said transfer. How can I do that?",cancel_transfer,train,2233
+QS-B77-0363,How do I fix a broken card?,card_not_working,train,1250
+QS-B77-0364,Does it cost to top up my card?,top_up_by_card_charge,train,9088
+QS-B77-0365,What's the procedure for getting a card?,order_physical_card,train,8163
+QS-B77-0366,What foreign exchange rate will I get on weekdays and on the weekends?,exchange_rate,train,296
+QS-B77-0367,"My salary is received in the form of GBP. Is it necessary to configure this? If so, where is this done?",receiving_money,train,7389
+QS-B77-0368,There was a purchase on my card recently to a name that I don't recognize at all. What can be done about this? I need my money back.,card_payment_not_recognised,train,3590
+QS-B77-0369,Which atms allow me to change my pin?,change_pin,train,6996
+QS-B77-0370,Do I have to manually top-up my account each time or will it do it on its own?,automatic_top_up,train,1237
+QS-B77-0371,Are there any limits to were my card is accepted?,card_acceptance,train,3130
+QS-B77-0372,what are limits to top up,top_up_limits,train,2325
+QS-B77-0373,"If I lost my phone at the hotel, can I still use the app?",lost_or_stolen_phone,train,5357
+QS-B77-0374,"Hi, My card is getting declined during top-up. As it urgent, could you please resolve this issue, or guide me with other alternatives if any.",top_up_failed,train,8493
+QS-B77-0375,I would like to transfer money into my account.,transfer_into_account,train,7614
+QS-B77-0376,Why is identity verification required?,why_verify_identity,train,3783
+QS-B77-0377,There's a $200 withdrawal on my statement that seems fishy to me.,cash_withdrawal_not_recognised,train,8909
+QS-B77-0378,Could you inform me as to why I have been charged a higher fee for doing banking abroad.,transfer_fee_charged,train,7228
+QS-B77-0379,Can you tell me what countries you offer support for?,country_support,train,9923
+QS-B77-0380,I still don't have a refund.,Refund_not_showing_up,train,5714
+QS-B77-0381,Looks like my card payment was cancelled.,reverted_card_payment?,train,6783
+QS-B77-0382,How can I get a refund for a purchase?,request_refund,train,5484
+QS-B77-0383,Is it possible to top-up automatically?,automatic_top_up,train,1243
+QS-B77-0384,Can I use a bank transfer to add money to my account?,transfer_into_account,train,7656
+QS-B77-0385,What should I do if I think my card was stolen?,lost_or_stolen_card,train,1496
