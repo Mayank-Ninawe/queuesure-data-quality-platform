@@ -6,6 +6,7 @@ from datetime import datetime
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
@@ -244,3 +245,46 @@ class AnnotationSubmission(Base):
     confidence_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
     rationale: Mapped[str | None] = mapped_column(Text, nullable=True)
     submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class QualityCheckRun(Base):
+    __tablename__ = "quality_check_runs"
+    __table_args__ = (
+        CheckConstraint("overall_status IN ('pass', 'warning', 'fail')", name="quality_overall_status_valid"),
+        Index("ix_quality_check_runs_project_created", "project_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    project_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("annotation_projects.id", ondelete="RESTRICT"), nullable=False)
+    executed_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    overall_status: Mapped[str] = mapped_column(String(20), nullable=False)
+    check_results: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    summary: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class AgreementRun(Base):
+    __tablename__ = "agreement_runs"
+    __table_args__ = (
+        CheckConstraint("compared_records >= 0", name="agreement_compared_nonnegative"),
+        CheckConstraint("agreements >= 0", name="agreement_count_nonnegative"),
+        Index("ix_agreement_runs_project_created", "project_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    project_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("annotation_projects.id", ondelete="RESTRICT"), nullable=False)
+    executed_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    annotator_a_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    annotator_b_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    total_project_records: Mapped[int] = mapped_column(Integer, nullable=False)
+    compared_records: Mapped[int] = mapped_column(Integer, nullable=False)
+    incomplete_pairs: Mapped[int] = mapped_column(Integer, nullable=False)
+    agreements: Mapped[int] = mapped_column(Integer, nullable=False)
+    observed_agreement: Mapped[float | None] = mapped_column(Float, nullable=True)
+    expected_agreement: Mapped[float | None] = mapped_column(Float, nullable=True)
+    cohen_kappa: Mapped[float | None] = mapped_column(Float, nullable=True)
+    kappa_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    confusion_matrix: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    label_distribution: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    source_reference_alignment: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

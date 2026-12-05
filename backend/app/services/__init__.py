@@ -1,0 +1,1 @@
+"""QueueSure application services."""
