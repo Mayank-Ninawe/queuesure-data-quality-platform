@@ -59,3 +59,13 @@ Phase 1 - Repository and environment setup.
 To develop a reproducible and auditable workflow for
 preparing, annotating, reviewing and maintaining
 high-quality customer-support datasets.
+
+## Project Status
+
+Phase 3 - Database architecture documented.
+Schema implementation is pending.
+
+## Project Status
+
+Phase 4 - FastAPI foundation and Supabase
+authentication successfully verified.
