@@ -8,21 +8,19 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
-
     app_name: str = "QueueSure API"
     app_env: str = "development"
     api_v1_prefix: str = "/api/v1"
 
     supabase_url: str | None = None
     supabase_publishable_key: str | None = None
-
     database_url: str | None = None
 
     jwt_audience: str = "authenticated"
+    admin_user_ids: str = ""
 
     cors_origins: str = (
-        "http://localhost:5173,"
-        "http://127.0.0.1:5173"
+        "http://localhost:5173,http://127.0.0.1:5173"
     )
 
     model_config = SettingsConfigDict(
@@ -41,18 +39,13 @@ class Settings(BaseSettings):
     def supabase_issuer(self) -> str | None:
         if not self.supabase_base_url:
             return None
-
         return f"{self.supabase_base_url}/auth/v1"
 
     @property
     def supabase_jwks_url(self) -> str | None:
         if not self.supabase_base_url:
             return None
-
-        return (
-            f"{self.supabase_base_url}"
-            "/auth/v1/.well-known/jwks.json"
-        )
+        return f"{self.supabase_base_url}/auth/v1/.well-known/jwks.json"
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -61,6 +54,14 @@ class Settings(BaseSettings):
             for origin in self.cors_origins.split(",")
             if origin.strip()
         ]
+
+    @property
+    def admin_user_id_list(self) -> set[str]:
+        return {
+            value.strip()
+            for value in self.admin_user_ids.split(",")
+            if value.strip()
+        }
 
 
 @lru_cache

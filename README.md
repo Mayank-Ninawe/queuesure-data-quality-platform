@@ -69,3 +69,14 @@ Schema implementation is pending.
 
 Phase 4 - FastAPI foundation and Supabase
 authentication successfully verified.
+
+## Project Status
+
+Phase 5 - Dataset management backend implementation.
+
+- Dataset registration
+- Dataset version management
+- PostgreSQL record storage
+- Protected reference-label storage
+- CSV import API
+- Dataset audit events
