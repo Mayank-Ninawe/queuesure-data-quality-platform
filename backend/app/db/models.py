@@ -23,14 +23,47 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 
+class Workspace(Base):
+    __tablename__ = "workspaces"
+    __table_args__ = (
+        UniqueConstraint("slug", name="uq_workspaces_slug"),
+        UniqueConstraint("owner_user_id", name="uq_workspaces_owner_user"),
+        CheckConstraint("length(name) > 0", name="workspace_name_not_empty"),
+        CheckConstraint("length(slug) > 0", name="workspace_slug_not_empty"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    slug: Mapped[str] = mapped_column(String(80), nullable=False)
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class WorkspaceMember(Base):
+    __tablename__ = "workspace_members"
+    __table_args__ = (
+        CheckConstraint("role IN ('owner', 'admin', 'member')", name="workspace_member_role_valid"),
+        Index("ix_workspace_members_user", "user_id"),
+    )
+
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    role: Mapped[str] = mapped_column(String(20), nullable=False)
+    invited_by: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
 class Dataset(Base):
     __tablename__ = "datasets"
     __table_args__ = (
-        UniqueConstraint("slug", name="uq_datasets_slug"),
+        UniqueConstraint("workspace_id", "slug", name="uq_datasets_workspace_slug"),
         CheckConstraint("length(slug) > 0", name="slug_not_empty"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("workspaces.id", ondelete="RESTRICT"), nullable=False)
     slug: Mapped[str] = mapped_column(String(80), nullable=False)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -287,4 +320,90 @@ class AgreementRun(Base):
     confusion_matrix: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     label_distribution: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     source_reference_alignment: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class Adjudication(Base):
+    """Append-only human decision for one project record."""
+
+    __tablename__ = "adjudications"
+    __table_args__ = (
+        UniqueConstraint(
+            "project_record_id",
+            "decision_number",
+            name="uq_adjudications_project_record_decision",
+        ),
+        UniqueConstraint(
+            "id",
+            "project_record_id",
+            name="uq_adjudications_id_project_record",
+        ),
+        ForeignKeyConstraint(
+            ["guideline_label_id", "guideline_version_id"],
+            ["guideline_labels.id", "guideline_labels.guideline_version_id"],
+            ondelete="RESTRICT",
+            name="fk_adjudications_label_version",
+        ),
+        ForeignKeyConstraint(
+            ["supersedes_adjudication_id", "project_record_id"],
+            ["adjudications.id", "adjudications.project_record_id"],
+            ondelete="RESTRICT",
+            name="fk_adjudications_supersedes_same_record",
+        ),
+        CheckConstraint("decision_number > 0", name="adjudication_decision_number_positive"),
+        CheckConstraint("length(rationale) >= 10", name="adjudication_rationale_min_length"),
+        CheckConstraint(
+            "supersedes_adjudication_id IS NULL OR supersedes_adjudication_id <> id",
+            name="adjudication_cannot_supersede_itself",
+        ),
+        Index(
+            "ix_adjudications_project_record_decision",
+            "project_record_id",
+            "decision_number",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    project_record_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("project_records.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    adjudicator_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    guideline_version_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    guideline_label_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    decision_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False)
+    revision_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    supersedes_adjudication_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class DatasetExport(Base):
+    """Immutable metadata for a generated adjudicated CSV export."""
+
+    __tablename__ = "dataset_exports"
+    __table_args__ = (
+        CheckConstraint("format = 'csv'", name="dataset_export_format_csv_only"),
+        CheckConstraint("record_count >= 0", name="dataset_export_record_count_nonnegative"),
+        CheckConstraint("length(sha256) = 64", name="dataset_export_sha256_length"),
+        Index("ix_dataset_exports_project_created", "project_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("annotation_projects.id", ondelete="RESTRICT"), nullable=False
+    )
+    dataset_version_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("dataset_versions.id", ondelete="RESTRICT"), nullable=False
+    )
+    guideline_version_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("guideline_versions.id", ondelete="RESTRICT"), nullable=False
+    )
+    requested_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    format: Mapped[str] = mapped_column(String(10), nullable=False, default="csv", server_default="csv")
+    file_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    record_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    manifest: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

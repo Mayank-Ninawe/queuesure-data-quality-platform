@@ -49,3 +49,6 @@ Thumbs.db
 
 # Temporary files
 *.tmp
+
+# Local human annotation work and submission receipts
+data/annotator_work/

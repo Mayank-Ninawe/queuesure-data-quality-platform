@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -20,26 +20,67 @@ from app.db.models import (
     AnnotationTask,
     AnnotationProject,
     AuditEvent,
+    Dataset,
+    DatasetVersion,
     GuidelineLabel,
     GuidelineVersion,
+    ProjectMember,
     ProjectRecord,
     Record,
+    WorkspaceMember,
 )
 from app.db.session import get_db
 
 router = APIRouter(prefix="/annotation/tasks", tags=["Annotation Tasks"])
 
 
-def _get_owned_task(db: Session, task_id: uuid.UUID, user_id: str) -> AnnotationTask:
+def _get_owned_task(
+    db: Session,
+    task_id: uuid.UUID,
+    user_id: str,
+) -> AnnotationTask:
+    user_uuid = uuid.UUID(user_id)
     task = db.scalar(
-        select(AnnotationTask).where(
+        select(AnnotationTask)
+        .join(
+            ProjectRecord,
+            ProjectRecord.id == AnnotationTask.project_record_id,
+        )
+        .join(
+            AnnotationProject,
+            AnnotationProject.id == ProjectRecord.project_id,
+        )
+        .join(
+            DatasetVersion,
+            DatasetVersion.id == AnnotationProject.dataset_version_id,
+        )
+        .join(
+            Dataset,
+            Dataset.id == DatasetVersion.dataset_id,
+        )
+        .join(
+            WorkspaceMember,
+            WorkspaceMember.workspace_id == Dataset.workspace_id,
+        )
+        .join(
+            ProjectMember,
+            and_(
+                ProjectMember.project_id == AnnotationProject.id,
+                ProjectMember.user_id == AnnotationTask.annotator_id,
+            ),
+        )
+        .where(
             AnnotationTask.id == task_id,
-            AnnotationTask.annotator_id == uuid.UUID(user_id),
+            AnnotationTask.annotator_id == user_uuid,
+            WorkspaceMember.user_id == user_uuid,
+            ProjectMember.role == "annotator",
         )
     )
     if task is None:
-        # Return 404 rather than revealing that another user's task exists.
-        raise HTTPException(status_code=404, detail="Annotation task not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="Annotation task not found.",
+        )
     return task
 
 
@@ -62,12 +103,45 @@ def list_my_tasks(
     db: Session = Depends(get_db),
     current_user: UserIdentity = Depends(get_current_user),
 ):
+    user_uuid = uuid.UUID(current_user.user_id)
     query = (
         select(AnnotationTask, ProjectRecord, Record, AnnotationProject)
-        .join(ProjectRecord, ProjectRecord.id == AnnotationTask.project_record_id)
-        .join(Record, Record.id == ProjectRecord.record_id)
-        .join(AnnotationProject, AnnotationProject.id == ProjectRecord.project_id)
-        .where(AnnotationTask.annotator_id == uuid.UUID(current_user.user_id))
+        .join(
+            ProjectRecord,
+            ProjectRecord.id == AnnotationTask.project_record_id,
+        )
+        .join(
+            Record,
+            Record.id == ProjectRecord.record_id,
+        )
+        .join(
+            AnnotationProject,
+            AnnotationProject.id == ProjectRecord.project_id,
+        )
+        .join(
+            DatasetVersion,
+            DatasetVersion.id == AnnotationProject.dataset_version_id,
+        )
+        .join(
+            Dataset,
+            Dataset.id == DatasetVersion.dataset_id,
+        )
+        .join(
+            WorkspaceMember,
+            WorkspaceMember.workspace_id == Dataset.workspace_id,
+        )
+        .join(
+            ProjectMember,
+            and_(
+                ProjectMember.project_id == AnnotationProject.id,
+                ProjectMember.user_id == AnnotationTask.annotator_id,
+            ),
+        )
+        .where(
+            AnnotationTask.annotator_id == user_uuid,
+            WorkspaceMember.user_id == user_uuid,
+            ProjectMember.role == "annotator",
+        )
     )
     if task_status:
         query = query.where(AnnotationTask.status == task_status)

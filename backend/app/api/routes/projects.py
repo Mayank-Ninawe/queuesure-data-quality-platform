@@ -14,49 +14,55 @@ from app.api.schemas.annotation import (
     ProjectProgress,
     ProjectRead,
 )
-from app.core.security import UserIdentity, get_admin_user, get_current_user
+from app.core.security import UserIdentity, get_current_user
 from app.db.models import (
     AnnotationProject,
     AnnotationTask,
     AuditEvent,
+    Dataset,
     DatasetVersion,
     GuidelineVersion,
     ProjectMember,
     ProjectRecord,
     Record,
+    WorkspaceMember,
 )
 from app.db.session import get_db
+from app.services.workspace_access import (
+    require_dataset_access,
+    require_project_access,
+)
 
 router = APIRouter(prefix="/projects", tags=["Annotation Projects"])
-
-
-def _project_or_404(db: Session, project_id: uuid.UUID) -> AnnotationProject:
-    project = db.get(AnnotationProject, project_id)
-    if project is None:
-        raise HTTPException(status_code=404, detail="Annotation project not found.")
-    return project
-
-
-def _member_role(db: Session, project_id: uuid.UUID, user_id: str) -> str | None:
-    member = db.get(ProjectMember, {"project_id": project_id, "user_id": uuid.UUID(user_id)})
-    return member.role if member else None
 
 
 @router.post("", response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
 def create_project(
     payload: ProjectCreate,
     db: Session = Depends(get_db),
-    admin: UserIdentity = Depends(get_admin_user),
+    current_user: UserIdentity = Depends(get_current_user),
 ):
     dataset_version = db.get(DatasetVersion, payload.dataset_version_id)
     if dataset_version is None:
         raise HTTPException(status_code=404, detail="Dataset version not found.")
+    require_dataset_access(
+        db,
+        dataset_version.dataset_id,
+        current_user.user_id,
+        allowed_roles={"owner", "admin"},
+    )
     if dataset_version.status != "imported":
         raise HTTPException(status_code=409, detail="An imported dataset version is required.")
 
     guideline = db.get(GuidelineVersion, payload.guideline_version_id)
     if guideline is None:
         raise HTTPException(status_code=404, detail="Guideline version not found.")
+    require_dataset_access(
+        db,
+        guideline.dataset_id,
+        current_user.user_id,
+        allowed_roles={"owner", "admin"},
+    )
     if guideline.status != "published":
         raise HTTPException(status_code=409, detail="A published guideline version is required.")
     if guideline.dataset_id != dataset_version.dataset_id:
@@ -67,19 +73,19 @@ def create_project(
         guideline_version_id=guideline.id,
         name=payload.name,
         status="draft",
-        created_by=uuid.UUID(admin.user_id),
+        created_by=uuid.UUID(current_user.user_id),
     )
     db.add(project)
     try:
         db.flush()
         db.add(ProjectMember(
             project_id=project.id,
-            user_id=uuid.UUID(admin.user_id),
+            user_id=uuid.UUID(current_user.user_id),
             role="admin",
-            added_by=uuid.UUID(admin.user_id),
+            added_by=uuid.UUID(current_user.user_id),
         ))
         db.add(AuditEvent(
-            actor_user_id=uuid.UUID(admin.user_id),
+            actor_user_id=uuid.UUID(current_user.user_id),
             action="annotation_project.created",
             entity_type="annotation_project",
             entity_id=project.id,
@@ -101,8 +107,20 @@ def list_projects(
     user_id = uuid.UUID(current_user.user_id)
     return list(db.scalars(
         select(AnnotationProject)
-        .join(ProjectMember, ProjectMember.project_id == AnnotationProject.id)
-        .where(ProjectMember.user_id == user_id)
+        .join(
+            DatasetVersion,
+            DatasetVersion.id == AnnotationProject.dataset_version_id,
+        )
+        .join(
+            Dataset,
+            Dataset.id == DatasetVersion.dataset_id,
+        )
+        .join(
+            WorkspaceMember,
+            WorkspaceMember.workspace_id == Dataset.workspace_id,
+        )
+        .where(WorkspaceMember.user_id == user_id)
+        .distinct()
         .order_by(AnnotationProject.created_at.desc())
     ).all())
 
@@ -112,24 +130,59 @@ def add_project_member(
     project_id: uuid.UUID,
     payload: ProjectMemberCreate,
     db: Session = Depends(get_db),
-    admin: UserIdentity = Depends(get_admin_user),
+    current_user: UserIdentity = Depends(get_current_user),
 ):
-    project = _project_or_404(db, project_id)
-    if project.status != "draft":
-        raise HTTPException(status_code=409, detail="Members can only be added before task assignment.")
-    if payload.user_id == uuid.UUID(admin.user_id):
+    project, _, _ = require_project_access(
+        db,
+        project_id,
+        current_user.user_id,
+        allowed_workspace_roles={"owner", "admin"},
+    )
+    if project.status not in {"draft", "active", "locked"}:
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot add members to this project."
+        )
+
+    if project.status in {"active", "locked"} and payload.role != "adjudicator":
+        raise HTTPException(
+            status_code=409,
+            detail="Only adjudicators can be added after assignments are created."
+        )
+    if payload.user_id == uuid.UUID(current_user.user_id):
         raise HTTPException(status_code=422, detail="The project administrator cannot also be an annotator or adjudicator in this pilot.")
+
+    dataset_version = db.get(
+        DatasetVersion,
+        project.dataset_version_id,
+    )
+    dataset = db.get(Dataset, dataset_version.dataset_id)
+    workspace_member = db.get(
+        WorkspaceMember,
+        {
+            "workspace_id": dataset.workspace_id,
+            "user_id": payload.user_id,
+        },
+    )
+    if workspace_member is None:
+        db.add(WorkspaceMember(
+            workspace_id=dataset.workspace_id,
+            user_id=payload.user_id,
+            role="member",
+            invited_by=uuid.UUID(current_user.user_id),
+        ))
+        db.flush()
 
     member = ProjectMember(
         project_id=project.id,
         user_id=payload.user_id,
         role=payload.role,
-        added_by=uuid.UUID(admin.user_id),
+        added_by=uuid.UUID(current_user.user_id),
     )
     db.add(member)
     try:
         db.add(AuditEvent(
-            actor_user_id=uuid.UUID(admin.user_id),
+            actor_user_id=uuid.UUID(current_user.user_id),
             action="annotation_project.member_added",
             entity_type="annotation_project",
             entity_id=project.id,
@@ -147,9 +200,14 @@ def create_assignments(
     project_id: uuid.UUID,
     payload: AssignmentCreate,
     db: Session = Depends(get_db),
-    admin: UserIdentity = Depends(get_admin_user),
+    current_user: UserIdentity = Depends(get_current_user),
 ):
-    project = _project_or_404(db, project_id)
+    project, _, _ = require_project_access(
+        db,
+        project_id,
+        current_user.user_id,
+        allowed_workspace_roles={"owner", "admin"},
+    )
     if project.status != "draft":
         raise HTTPException(status_code=409, detail="Assignments can only be created for a draft project.")
 
@@ -176,7 +234,7 @@ def create_assignments(
             AnnotationTask(
                 project_record_id=project_record.id,
                 annotator_id=annotator_id,
-                assigned_by=uuid.UUID(admin.user_id),
+                assigned_by=uuid.UUID(current_user.user_id),
                 status="assigned",
             )
             for project_record in project_records
@@ -186,7 +244,7 @@ def create_assignments(
         project.status = "active"
         project.activated_at = datetime.now(timezone.utc)
         db.add(AuditEvent(
-            actor_user_id=uuid.UUID(admin.user_id),
+            actor_user_id=uuid.UUID(current_user.user_id),
             action="annotation_project.assignments_created",
             entity_type="annotation_project",
             entity_id=project.id,
@@ -212,9 +270,15 @@ def project_progress(
     db: Session = Depends(get_db),
     current_user: UserIdentity = Depends(get_current_user),
 ):
-    project = _project_or_404(db, project_id)
-    role = _member_role(db, project.id, current_user.user_id)
-    if role not in {"admin", "adjudicator"}:
+    project, workspace_role, project_role = require_project_access(
+        db,
+        project_id,
+        current_user.user_id,
+    )
+    if (
+        workspace_role not in {"owner", "admin"}
+        and project_role not in {"admin", "adjudicator"}
+    ):
         raise HTTPException(status_code=403, detail="Project administrator or adjudicator access is required.")
 
     record_count = db.scalar(

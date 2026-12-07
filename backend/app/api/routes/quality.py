@@ -3,7 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
+from app.services.workspace_access import require_project_access
 from app.api.schemas.quality import AgreementRunRead, QualityCheckRunRead
 from app.core.security import UserIdentity, get_current_user
 from app.db.models import (
@@ -23,24 +23,19 @@ def _authorized_project(
     project_id: uuid.UUID,
     user: UserIdentity,
 ) -> AnnotationProject:
-    project = db.get(AnnotationProject, project_id)
-    if project is None:
-        raise HTTPException(status_code=404, detail="Annotation project not found.")
-
-    member = db.get(
-        ProjectMember,
-        {"project_id": project_id, "user_id": uuid.UUID(user.user_id)},
+    project, _, _ = require_project_access(
+        db,
+        project_id,
+        user.user_id,
+        allowed_project_roles={"admin", "adjudicator"},
     )
-    if member is None or member.role not in {"admin", "adjudicator"}:
-        raise HTTPException(
-            status_code=403,
-            detail="Project administrator or adjudicator access is required.",
-        )
+
     if project.status == "draft":
         raise HTTPException(
             status_code=409,
             detail="Quality evaluation requires an assigned annotation project.",
         )
+
     return project
 
 

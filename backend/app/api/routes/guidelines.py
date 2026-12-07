@@ -7,9 +7,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.schemas.annotation import GuidelineCreate, GuidelineRead
-from app.core.security import UserIdentity, get_admin_user, get_current_user
+from app.core.security import UserIdentity, get_current_user
 from app.db.models import AuditEvent, Dataset, GuidelineLabel, GuidelineVersion
 from app.db.session import get_db
+from app.services.workspace_access import require_dataset_access
 
 router = APIRouter(prefix="/guidelines", tags=["Guidelines"])
 
@@ -18,11 +19,11 @@ router = APIRouter(prefix="/guidelines", tags=["Guidelines"])
 def create_guideline(
     payload: GuidelineCreate,
     db: Session = Depends(get_db),
-    admin: UserIdentity = Depends(get_admin_user),
+    current_user: UserIdentity = Depends(get_current_user),
 ):
-    dataset = db.get(Dataset, payload.dataset_id)
-    if dataset is None:
-        raise HTTPException(status_code=404, detail="Dataset not found.")
+    dataset = require_dataset_access(
+        db, payload.dataset_id, current_user.user_id, allowed_roles={"owner", "admin"}
+    )
 
     guideline = GuidelineVersion(
         dataset_id=payload.dataset_id,
@@ -30,7 +31,7 @@ def create_guideline(
         title=payload.title,
         instructions=payload.instructions,
         status="draft",
-        created_by=uuid.UUID(admin.user_id),
+        created_by=uuid.UUID(current_user.user_id),
     )
     db.add(guideline)
     try:
@@ -49,7 +50,7 @@ def create_guideline(
         ]
         db.add_all(labels)
         db.add(AuditEvent(
-            actor_user_id=uuid.UUID(admin.user_id),
+            actor_user_id=uuid.UUID(current_user.user_id),
             action="guideline.created",
             entity_type="guideline_version",
             entity_id=guideline.id,
@@ -77,6 +78,7 @@ def get_guideline(
     guideline = db.get(GuidelineVersion, guideline_id)
     if guideline is None:
         raise HTTPException(status_code=404, detail="Guideline version not found.")
+    require_dataset_access(db, guideline.dataset_id, current_user.user_id)
     guideline.labels = list(db.scalars(
         select(GuidelineLabel)
         .where(GuidelineLabel.guideline_version_id == guideline.id)
@@ -89,11 +91,12 @@ def get_guideline(
 def publish_guideline(
     guideline_id: uuid.UUID,
     db: Session = Depends(get_db),
-    admin: UserIdentity = Depends(get_admin_user),
+    current_user: UserIdentity = Depends(get_current_user),
 ):
     guideline = db.get(GuidelineVersion, guideline_id)
     if guideline is None:
         raise HTTPException(status_code=404, detail="Guideline version not found.")
+    require_dataset_access(db, guideline.dataset_id, current_user.user_id, allowed_roles={"owner", "admin"})
     if guideline.status != "draft":
         raise HTTPException(status_code=409, detail="Only draft guidelines can be published.")
 
@@ -106,7 +109,7 @@ def publish_guideline(
     guideline.status = "published"
     guideline.published_at = datetime.now(timezone.utc)
     db.add(AuditEvent(
-        actor_user_id=uuid.UUID(admin.user_id),
+        actor_user_id=uuid.UUID(current_user.user_id),
         action="guideline.published",
         entity_type="guideline_version",
         entity_id=guideline.id,
