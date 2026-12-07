@@ -19,9 +19,13 @@ from app.api.schemas.datasets import (
     RecordPage,
     RecordRead,
 )
-from app.core.security import UserIdentity, get_admin_user, get_current_user
-from app.db.models import AuditEvent, Dataset, DatasetVersion, Record, RecordReferenceLabel
+from app.core.security import UserIdentity, get_current_user
+from app.db.models import AuditEvent, Dataset, DatasetVersion, Record, RecordReferenceLabel, WorkspaceMember
 from app.db.session import get_db
+from app.services.workspace_access import (
+    ensure_personal_workspace,
+    require_dataset_access,
+)
 
 
 router = APIRouter(prefix="/datasets", tags=["Datasets"])
@@ -61,16 +65,23 @@ def list_datasets(
     db: Session = Depends(get_db),
     current_user: UserIdentity = Depends(get_current_user),
 ):
-    return list(db.scalars(select(Dataset).order_by(Dataset.created_at.desc())).all())
+    return list(db.scalars(
+        select(Dataset)
+        .join(WorkspaceMember, WorkspaceMember.workspace_id == Dataset.workspace_id)
+        .where(WorkspaceMember.user_id == uuid.UUID(current_user.user_id))
+        .order_by(Dataset.created_at.desc())
+    ).all())
 
 
 @router.post("", response_model=DatasetRead, status_code=status.HTTP_201_CREATED)
 def create_dataset(
     payload: DatasetCreate,
     db: Session = Depends(get_db),
-    admin: UserIdentity = Depends(get_admin_user),
+    current_user: UserIdentity = Depends(get_current_user),
 ):
+    workspace = ensure_personal_workspace(db, current_user)
     dataset = Dataset(
+        workspace_id=workspace.id,
         slug=payload.slug,
         name=payload.name,
         description=payload.description,
@@ -78,13 +89,13 @@ def create_dataset(
         source_url=str(payload.source_url) if payload.source_url else None,
         license_name=payload.license_name,
         attribution_text=payload.attribution_text,
-        created_by=uuid.UUID(admin.user_id),
+        created_by=uuid.UUID(current_user.user_id),
     )
     db.add(dataset)
     try:
         db.flush()
         db.add(AuditEvent(
-            actor_user_id=uuid.UUID(admin.user_id),
+            actor_user_id=uuid.UUID(current_user.user_id),
             action="dataset.created",
             entity_type="dataset",
             entity_id=dataset.id,
@@ -104,7 +115,7 @@ def list_dataset_versions(
     db: Session = Depends(get_db),
     current_user: UserIdentity = Depends(get_current_user),
 ):
-    _get_dataset_or_404(db, dataset_id)
+    require_dataset_access(db, dataset_id, current_user.user_id)
     return list(db.scalars(
         select(DatasetVersion)
         .where(DatasetVersion.dataset_id == dataset_id)
@@ -121,20 +132,20 @@ def create_dataset_version(
     dataset_id: uuid.UUID,
     payload: DatasetVersionCreate,
     db: Session = Depends(get_db),
-    admin: UserIdentity = Depends(get_admin_user),
+    current_user: UserIdentity = Depends(get_current_user),
 ):
-    _get_dataset_or_404(db, dataset_id)
+    require_dataset_access(db, dataset_id, current_user.user_id, allowed_roles={"owner", "admin"})
     version = DatasetVersion(
         dataset_id=dataset_id,
         version_tag=payload.version_tag,
         notes=payload.notes,
-        created_by=uuid.UUID(admin.user_id),
+        created_by=uuid.UUID(current_user.user_id),
     )
     db.add(version)
     try:
         db.flush()
         db.add(AuditEvent(
-            actor_user_id=uuid.UUID(admin.user_id),
+            actor_user_id=uuid.UUID(current_user.user_id),
             action="dataset_version.created",
             entity_type="dataset_version",
             entity_id=version.id,
@@ -158,9 +169,9 @@ async def import_records(
     version_id: uuid.UUID,
     file: Annotated[UploadFile, File(description="Prepared pilot_sample.csv")],
     db: Session = Depends(get_db),
-    admin: UserIdentity = Depends(get_admin_user),
+    current_user: UserIdentity = Depends(get_current_user),
 ):
-    dataset = _get_dataset_or_404(db, dataset_id)
+    dataset = require_dataset_access(db, dataset_id, current_user.user_id, allowed_roles={"owner", "admin"})
     version = _get_version_or_404(db, dataset_id, version_id)
 
     if version.status != "draft" or version.record_count != 0:
@@ -255,7 +266,7 @@ async def import_records(
         version.imported_at = datetime.now(timezone.utc)
 
         db.add(AuditEvent(
-            actor_user_id=uuid.UUID(admin.user_id),
+            actor_user_id=uuid.UUID(current_user.user_id),
             action="dataset_version.records_imported",
             entity_type="dataset_version",
             entity_id=version.id,
@@ -289,6 +300,7 @@ def list_records(
     db: Session = Depends(get_db),
     current_user: UserIdentity = Depends(get_current_user),
 ):
+    require_dataset_access(db, dataset_id, current_user.user_id)
     _get_version_or_404(db, dataset_id, version_id)
     total = db.scalar(
         select(func.count()).select_from(Record).where(Record.dataset_version_id == version_id)

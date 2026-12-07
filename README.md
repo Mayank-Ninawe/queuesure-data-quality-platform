@@ -91,3 +91,31 @@ Phase 6 - Annotation management backend implemented.
 - Annotation task retrieval
 - Immutable annotation submissions
 - Blind annotation access controls
+
+## Project Status
+
+Phase 7 - Dataset Quality Engine implemented.
+
+- Automated dataset quality checks
+- Annotation completeness validation
+- Assignment coverage validation
+- Submission integrity validation
+- Potential duplicate-text detection
+- Low-confidence annotation reporting
+- Cohen's Kappa calculation
+- Sparse confusion matrix
+- Source-reference alignment
+- Historical quality reports
+
+## Project Status
+
+Phase 8 - Adjudication and Dataset Governance implemented.
+
+- Project submission locking
+- Adjudicator-only review queue
+- Human final decisions
+- Append-only adjudication revisions
+- Project completion tracking
+- Governed CSV exports
+- SHA-256 provenance verification
+- Export audit history
